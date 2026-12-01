@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>EXPLAINED — Channel Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f4f2; --surface:#ffffff; --surface2:#eeeeea; --ink:#111110; --muted:#6b6b66; --line:#e2e2dc;
+  --red:#e62117; --red-dark:#b91c12; --amber:#ff8a00; --green:#0f9d58; --teal:#0e7a7b;
+  --chip:#111110; --chip-ink:#fff;
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0f0f0f; --surface:#1a1a1a; --surface2:#242424; --ink:#f5f5f0; --muted:#a3a39c; --line:#2e2e2e; --chip:#f5f5f0; --chip-ink:#111; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Manrope",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer;min-height:44px}
+h1,h2,h3{font-family:"Archivo",sans-serif;letter-spacing:-.02em;margin:0;line-height:.95}
+p{margin:0;line-height:1.55}
+
+/* Top bar */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:44px;height:44px;background:var(--red);color:#fff;display:grid;place-items:center;font-family:"Archivo";font-weight:900;font-size:22px;border-radius:10px;flex-shrink:0}
+.brand b{font-family:"Archivo";font-size:20px;letter-spacing:-.03em;display:block;line-height:1}
+.brand span{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.pill{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--line);padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px color-mix(in srgb, var(--green) 18%, transparent)}
+.yt-btn{background:var(--ink);color:var(--bg);border:none;padding:0 16px;border-radius:999px;font-weight:800;font-size:13.5px;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px 110px}
+
+/* Hero */
+.hero{padding:28px 0 8px;display:grid;grid-template-columns:1.15fr .85fr;gap:20px}
+.hero-card{background:var(--ink);color:#fff;border-radius:22px;padding:26px;position:relative;overflow:hidden}
+.hero-card:after{content:"?";position:absolute;right:-8px;bottom:-52px;font-family:"Archivo";font-weight:900;font-size:210px;line-height:1;color:rgba(255,255,255,.07)}
+.kicker{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#ffb199}
+.hero-card h1{font-size:44px;margin:10px 0 10px;max-width:520px}
+.hero-card h1 em{font-style:normal;color:#ff4d42}
+.hero-card p{color:#d6d6d0;max-width:480px;font-size:15.5px}
+.hero-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;position:relative;z-index:1}
+.btn{border-radius:999px;padding:0 18px;font-weight:800;font-size:14px;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:46px}
+.btn-red{background:var(--red);color:#fff}
+.btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.28)}
+.goal{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px}
+.goal-head{display:flex;justify-content:space-between;align-items:flex-start}
+.goal-head h2{font-size:20px}
+.goal-head span{font-size:12px;font-weight:800;background:#fff3e0;color:#8a4a00;padding:6px 9px;border-radius:999px}
+@media(prefers-color-scheme:dark){.goal-head span{background:#3a2700;color:#ffb74d}}
+.progress{height:12px;background:var(--surface2);border-radius:999px;overflow:hidden;margin:16px 0 8px}
+.progress i{display:block;height:100%;background:var(--red);border-radius:999px}
+.goal-nums{display:flex;gap:18px;margin-top:14px}
+.goal-nums div{flex:1}
+.goal-nums b{font-family:"Archivo";font-size:26px;display:block}
+.goal-nums span{font-size:12px;color:var(--muted);font-weight:700;line-height:1.3;display:block}
+.goal p.small{font-size:13px;color:var(--muted);margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+
+/* Stats strip */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.stat b{font-family:"Archivo";font-size:28px;display:block;margin:6px 0 2px}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:600}
+
+/* Tabs */
+.tabs{position:sticky;top:73px;z-index:15;background:var(--bg);padding:12px 0 10px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:118px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:0 14px;font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.tab.active{background:var(--chip);color:var(--chip-ink);border-color:var(--chip)}
+.panel{display:none;animation:fade .25s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.panel{animation:none}}
+
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:22px 0 14px}
+.section-head h2{font-size:28px}
+.section-head p{color:var(--muted);font-size:14px;max-width:520px;text-align:right}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card h3{font-size:18px;margin-bottom:8px}
+.card p,.card li{font-size:14.5px;color:color-mix(in srgb, var(--ink) 82%, var(--muted))}
+.card ul{margin:8px 0 0;padding-left:18px;line-height:1.7}
+.tag{display:inline-flex;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.tag-red{background:#ffe9e7;color:#9e130c}.tag-green{background:#e6f4ea;color:#137333}.tag-amber{background:#fff3e0;color:#8a4a00}.tag-teal{background:#e0f2f1;color:#00695c}
+@media(prefers-color-scheme:dark){.tag-red{background:#3d1512;color:#ff8a80}.tag-green{background:#123324;color:#81c995}.tag-amber{background:#3a2700;color:#ffb74d}.tag-teal{background:#0d2f2e;color:#80cbc4}}
+
+/* Bars */
+.bar-row{display:grid;grid-template-columns:110px 1fr 52px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;font-weight:700}
+.bar-row:last-child{border:none}
+.meter{height:8px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ink)}
+.meter.red i{background:var(--red)} .meter.amber i{background:var(--amber)}
+
+/* Outliers */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.fbtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:0 16px;font-weight:800;font-size:13px;min-height:40px}
+.fbtn.active{background:var(--red);color:#fff;border-color:var(--red)}
+.outlier{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.outlier-top{display:flex;justify-content:space-between;gap:10px}
+.score{font-family:"Archivo";font-size:13px;background:var(--ink);color:var(--bg);padding:7px 10px;border-radius:999px;height:fit-content;white-space:nowrap}
+.outlier h3{font-size:19px;line-height:1.05}
+.hook{font-weight:800;font-size:14px;border-left:3px solid var(--red);padding-left:10px}
+.outlier p{font-size:14px;color:var(--muted)}
+.your-version{background:var(--surface2);border-radius:12px;padding:12px 14px;font-size:14px}
+.your-version b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+
+/* Comments */
+.comment{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px}
+.comment-head{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;font-weight:900;font-family:"Archivo";flex-shrink:0}
+.comment-head b{display:block;font-size:14px}.comment-head span{font-size:12px;color:var(--muted);font-weight:700}
+.comment p{font-size:15px}
+.reply-box{margin-top:12px;background:var(--surface2);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.reply-box span{font-size:13.5px;font-weight:700}
+.copy{border:none;background:var(--ink);color:var(--bg);border-radius:999px;padding:0 14px;font-weight:800;font-size:12.5px;min-height:38px;flex-shrink:0}
+
+/* Coach */
+.fix{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.fix:last-child{border:none}
+.fix-num{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:"Archivo";font-weight:900;flex-shrink:0;font-size:14px}
+.fix-num.high{background:#ffe9e7;color:#9e130c}.fix-num.med{background:#fff3e0;color:#8a4a00}.fix-num.done{background:#e6f4ea;color:#137333}
+@media(prefers-color-scheme:dark){.fix-num.high{background:#3d1512;color:#ff8a80}.fix-num.med{background:#3a2700;color:#ffb74d}.fix-num.done{background:#123324;color:#81c995}}
+.fix b{font-size:15px;display:block;margin-bottom:3px}.fix p{font-size:14px;color:var(--muted)}
+
+/* Ideas */
+.idea{display:flex;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px;align-items:flex-start}
+.rank{font-family:"Archivo";font-size:28px;font-weight:900;color:var(--red);line-height:1;min-width:34px}
+.idea h3{font-size:17px;margin-bottom:4px}.idea p{font-size:14px;color:var(--muted)}
+.idea-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+
+/* Install */
+.install{background:var(--ink);color:#fff;border-radius:22px;padding:26px;margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.install h2{font-size:26px;margin-bottom:10px}.install p{color:#cfcfc9;font-size:14.5px}
+.install ol{line-height:1.9;font-size:14.5px;padding-left:20px;color:#e8e8e2}
+.install code{background:rgba(255,255,255,.12);padding:2px 7px;border-radius:6px;font-size:13px}
+.note{font-size:12.5px;color:var(--muted);text-align:center;padding:18px 10px 0;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:800;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+/* Bottom nav mobile */
+.bottomnav{display:none}
+@media(max-width:760px){
+  .hero{grid-template-columns:1fr}.hero-card h1{font-size:36px}
+  .stats{grid-template-columns:1fr 1fr}.grid2,.grid3,.install{grid-template-columns:1fr}
+  .section-head{flex-direction:column;align-items:flex-start}.section-head p{text-align:left}
+  .tabs{display:none}.yt-btn{display:none}
+  .wrap{padding-bottom:96px}
+  .bottomnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--line);z-index:30;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+  .bottomnav button{flex:1;background:none;border:none;font-size:10.5px;font-weight:800;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px}
+  .bottomnav button span:first-child{font-size:19px}
+  .bottomnav button.active{color:var(--red)}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand"><div class="mark">E</div><div><b>EXPLAINED</b><span>Channel Manager • @explained2.1</span></div></div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <div class="pill"><span class="dot"></span> Snapshot • 29 Nov 2026</div>
+    <a class="yt-btn" href="https://youtube.com/@explained2.1" target="_blank" rel="noopener">Open YouTube ↗</a>
+  </div>
+</div></header>
+
+<div class="wrap">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-card">
+      <div class="kicker">Your private manager — not a fan app</div>
+      <h1>What’s working, what’s stuck, <em>what to make next.</em></h1>
+      <p>One place for EXPLAINED: your numbers, outlier videos in machines &amp; everyday tech, comments that need you, and a straight coach view on what to fix.</p>
+      <div class="hero-actions">
+        <button class="btn btn-red" onclick="goTab('ideas',this)">See next video →</button>
+        <button class="btn btn-ghost" onclick="goTab('outliers',this)">Find an outlier</button>
+      </div>
+    </div>
+    <div class="goal">
+      <div class="goal-head"><h2>Road to Partner</h2><span>GOAL</span></div>
+      <div class="progress"><i style="width:2.2%"></i></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--muted)"><span>22 subs</span><span>1,000 needed</span></div>
+      <div class="goal-nums">
+        <div><b>7,018</b><span>Views in last 28 days</span></div>
+        <div><b>8</b><span>Shorts in “How Things Work”</span></div>
+        <div><b>4,000h</b><span>Watch hours needed*</span></div>
+      </div>
+      <p class="small">*Or 10M Shorts views in 90 days. Channel created 17 Nov 2026 — still early. 100% of viewers so far are new, so every video has to earn the sub on its own.</p>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><label>Biggest audience</label><b>Philippines</b><span>24.9% of views • US 8.7% • Nigeria 7.8%</span></div>
+    <div class="stat"><label>Who watches</label><b>25–34</b><span>Biggest age group • 34.5% • 74.8% male</span></div>
+    <div class="stat"><label>How they watch</label><b>70.2% phone</b><span>TV 17.9% — make it read big &amp; vertical</span></div>
+    <div class="stat"><label>Returning viewers</label><b>0%</b><span>All new — hook in the first 2 seconds</span></div>
+  </div>
+
+  <!-- TABS -->
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-tab="dashboard" onclick="goTab('dashboard',this)">▦ Dashboard</button>
+    <button class="tab" data-tab="outliers" onclick="goTab('outliers',this)">↗ Outliers</button>
+    <button class="tab" data-tab="comments" onclick="goTab('comments',this)">💬 Comments</button>
+    <button class="tab" data-tab="coach" onclick="goTab('coach',this)">✓ Coach</button>
+    <button class="tab" data-tab="ideas" onclick="goTab('ideas',this)">★ Next videos</button>
+  </nav>
+
+  <!-- DASHBOARD -->
+  <section class="panel active" id="panel-dashboard">
+    <div class="section-head"><h2>Channel dashboard</h2><p>From your Studio Analytics snapshot, 29 Nov 2026. Niche locked: machines, tech &amp; everyday things — explained simply.</p></div>
+    <div class="grid2">
+      <div class="card">
+        <span class="tag tag-red">Your lane</span>
+        <h3 style="margin-top:12px">Topics you already own</h3>
+        <p>These are the subjects from your own videos. Stay here — this is what your audience came for.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:14px">
+          <span class="tag" style="background:var(--surface2)">Microwave</span><span class="tag" style="background:var(--surface2)">Camera</span><span class="tag" style="background:var(--surface2)">Airplane windows</span><span class="tag" style="background:var(--surface2)">Internet</span><span class="tag" style="background:var(--surface2)">3D printer</span><span class="tag" style="background:var(--surface2)">Helicopter</span><span class="tag" style="background:var(--surface2)">Car engine</span><span class="tag" style="background:var(--surface2)">Starlink</span>
+        </div>
+        <ul><li><b>Your test for a good video:</b> strong script, simple explanation.</li><li><b>Your format:</b> 47–53 sec Shorts, specific “Why” question + surprising detail.</li></ul>
+      </div>
+      <div class="card">
+        <h3>Where views come from</h3>
+        <div class="bar-row"><span>Philippines</span><div class="meter red"><i style="width:100%"></i></div><b>24.9%</b></div>
+        <div class="bar-row"><span>United States</span><div class="meter"><i style="width:35%"></i></div><b>8.7%</b></div>
+        <div class="bar-row"><span>Nigeria</span><div class="meter"><i style="width:31%"></i></div><b>7.8%</b></div>
+        <div class="bar-row"><span>India</span><div class="meter"><i style="width:22%"></i></div><b>5.5%</b></div>
+        <div class="bar-row"><span>South Africa</span><div class="meter"><i style="width:13%"></i></div><b>3.3%</b></div>
+        <p style="margin-top:12px;font-size:13px">Your biggest audience is the Philippines, not Nigeria — keep English simple and clear, avoid local-only references.</p>
+      </div>
+    </div>
+    <div class="grid3" style="margin-top:14px">
+      <div class="card"><span class="tag tag-amber">Posting windows</span><h3 style="margin-top:10px">Best times to try</h3><p>Studio doesn’t have enough data yet for a real heatmap. These are the inferred windows to test:</p><ul><li><b>12:00–2:00 PM WAT</b> — Thu to Sat</li><li><b>6:00–8:00 PM WAT</b> — Fri to Sun</li><li><b>9:00–11:00 AM WAT</b> — Sat &amp; Sun</li></ul></div>
+      <div class="card"><span class="tag tag-green">Already set up ✓</span><h3 style="margin-top:10px">Channel basics done</h3><ul><li>Home tab ON, playlist “How Things Work” public</li><li>Upload defaults: English, Science &amp; Technology</li><li>Default tags + description template set</li><li>Community posts &amp; discussions ON</li></ul></div>
+      <div class="card"><span class="tag tag-teal">Your funnel</span><h3 style="margin-top:10px">Every Short must do 3 jobs</h3><ul><li><b>Hook</b> — surprising claim in 2 seconds</li><li><b>Payoff</b> — one clear “oh, that’s how” moment</li><li><b>Ask</b> — engagement line inside the script, not added after</li></ul></div>
+    </div>
+  </section>
+
+  <!-- OUTLIERS -->
+  <section class="panel" id="panel-outliers">
+    <div class="section-head"><h2>Outlier finder</h2><p>Only your niche. No medical, no survival stories — machines, tech &amp; everyday things that are punching above their channel’s size.</p></div>
+    <div class="filters">
+      <button class="fbtn active" onclick="filterOut(this,'all')">All</button>
+      <button class="fbtn" onclick="filterOut(this,'machine')">Machines</button>
+      <button class="fbtn" onclick="filterOut(this,'tech')">Tech</button>
+      <button class="fbtn" onclick="filterOut(this,'everyday')">Everyday things</button>
+    </div>
+    <div class="grid2" id="outlierGrid">
+      <article class="outlier" data-cat="machine">
+        <div class="outlier-top"><span class="tag tag-red">Machine • Proven outlier</span><span class="score">140K views / 17.4K subs</span></div>
+        <h3>How Does a Lift Actually Stop Falling?</h3>
+        <div class="hook">“IT NEVER RELIES ON ONE ROPE.”</div>
+        <p>From ExplainedInSeconds — a small channel getting ~8× its subscriber count on one safety-system video. Safety + “you’re hanging 10 floors up” fear is the engine. Your script for this is already written in 6 beats: cables + counterweight, governor, safety brakes, buffers, payoff.</p>
+        <div class="your-version"><b>Your EXPLAINED version</b>How Does a Lift Actually Stop Falling? 🛗 — five safeties, all watching at once.</div>
+      </article>
+      <article class="outlier" data-cat="everyday">
+        <div class="outlier-top"><span class="tag tag-amber">Everyday • Your own hit pattern</span><span class="score">HIGH FIT</span></div>
+        <h3>Your Microwave Never Heats Your Food</h3>
+        <div class="hook">“It just shakes the water inside it — millions of times a second.”</div>
+        <p>This is your proven pattern: take a daily object, flip what people think it does. You flagged you want hashtags on this one and a stronger title — keep the flip, sharpen the wording, don’t lose the idea.</p>
+        <div class="your-version"><b>Lesson to reuse</b>“You thought X does Y — it actually does Z” works for fridge, kettle, and washing machine too.</div>
+      </article>
+      <article class="outlier" data-cat="machine">
+        <div class="outlier-top"><span class="tag tag-teal">Machine • Safety angle</span><span class="score">HIGH FIT</span></div>
+        <h3>Why Airplane Windows Are Round — And Have a Tiny Hole</h3>
+        <div class="hook">“Square windows once made planes fall apart in the sky.”</div>
+        <p>Aviation + hidden danger + a detail everyone has seen but never questioned. Fits your airplane videos and photographs beautifully in vertical.</p>
+        <div class="your-version"><b>Your EXPLAINED version</b>Why Airplane Windows Have That Tiny Hole ✈️</div>
+      </article>
+      <article class="outlier" data-cat="tech">
+        <div class="outlier-top"><span class="tag tag-green">Tech • Script ready</span><span class="score">SCRIPT DONE ✓</span></div>
+        <h3>Starlink — Internet That Falls From Space</h3>
+        <div class="hook">“What if I told you… the internet on your phone can fall from space?”</div>
+        <p>Your final script is locked in your own words: 10,000+ satellites ~500 km up, a flat dish that aims itself, lasers playing catch in space. Simple storytelling beat the technical version — keep it that way.</p>
+        <div class="your-version"><b>Your EXPLAINED version</b>How Starlink Beams Internet From Space 🛰️ — end line: “Subscribe for more things explained simply.”</div>
+      </article>
+    </div>
+    <p class="note">Outlier rule from your own lesson: check the niche fit first, and never burn a whole research credit balance on one hunt. Free search first, always.</p>
+  </section>
+
+  <!-- COMMENTS -->
+  <section class="panel" id="panel-comments">
+    <div class="section-head"><h2>Comments</h2><p>What needs a reply, and replies in your style: short and human, not AI-sounding.</p></div>
+    <div class="comment">
+      <div class="comment-head"><div class="avatar">E</div><div><b>@Explained2.1 — your pinned ask</b><span>Posted 30 Nov • On the microwave video • 1st comment</span></div><span class="tag tag-amber" style="margin-left:auto">Not pinned yet</span></div>
+      <p>“Be honest — before this video, did you think the microwave heats the food itself? 😅 What should we explain next?”</p>
+      <p style="font-size:13px;color:var(--muted);margin-top:8px">Pinning is blocked until you do YouTube’s one-time verification in Studio (needs your phone). Do that once and this pins straight away.</p>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Reply to these first</h3><ul><li><b>Questions</b> — someone asking “how / why” = your next video idea, free.</li><li><b>Requests</b> — your community post already asks: microphone / fridge / lift safety / something else. Watch which one wins.</li><li><b>Corrections</b> — thank them, don’t argue. One short line.</li><li><b>First-time commenters</b> — 100% of your viewers are new. A fast reply is how they become returning.</li></ul></div>
+      <div class="card"><h3>Tap to copy a reply</h3><p style="margin-bottom:10px">Short. Human. Yours.</p>
+        <div class="reply-box"><span>“Good question — making that one next 👊”</span><button class="copy" onclick="copyText(this)">Copy</button></div>
+        <div class="reply-box"><span>“Haha most people think that too 😅”</span><button class="copy" onclick="copyText(this)">Copy</button></div>
+        <div class="reply-box"><span>“Appreciate you watching bro 🙏”</span><button class="copy" onclick="copyText(this)">Copy</button></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>⚠ Don’t duplicate the ask</h3><p>Your video comment and your community post both already ask “what should we explain next?” Don’t post it a third time — wait for replies to land, then make the winning topic. That reply <em>is</em> your next video announcement.</p></div>
+  </section>
+
+  <!-- COACH -->
+  <section class="panel" id="panel-coach">
+    <div class="section-head"><h2>Coach — what to fix</h2><p>Plain talk, in order. Top of the list first.</p></div>
+    <div class="card">
+      <div class="fix"><div class="fix-num high">1</div><div><b>Do the one-time Studio verification (your phone)</b><p>It’s blocking pinned comments right now. Two minutes, once, and pinning + advanced features unlock for good.</p></div></div>
+      <div class="fix"><div class="fix-num high">2</div><div><b>Link YouTube inside SolMarrow</b><p>SolMarrow is connected but has no YouTube account linked and zero posts — it can’t schedule or upload for EXPLAINED until you link it in SolMarrow → Accounts.</p></div></div>
+      <div class="fix"><div class="fix-num med">3</div><div><b>Add hashtags — you want them, so use them properly</b><p>3 focused hashtags in the description (not the title): your topic + #howitworks style tags. Your call, and the data gets judged after 5–10 videos, not one.</p></div></div>
+      <div class="fix"><div class="fix-num med">4</div><div><b>Don’t trust the thumbnail YouTube auto-picks</b><p>On the microwave Short, Studio only offered 3 auto frames and none was chosen by you. Pick the frame with the clearest object + biggest expression, every time.</p></div></div>
+      <div class="fix"><div class="fix-num med">5</div><div><b>Finish the channel identity bits</b><p>Still missing: social links, contact email, and a watermark image. Small things, but they make the channel look finished to a new viewer deciding to subscribe.</p></div></div>
+      <div class="fix"><div class="fix-num done">✓</div><div><b>Already right — keep doing it</b><p>47–53s Shorts, “Why” title + surprising detail, clean title + emoji, engagement line written into the script, real warm-up only (post, reply fast, proper setup). No sub4sub, no buying views — that hurts the channel.</p></div></div>
+    </div>
+  </section>
+
+  <!-- IDEAS -->
+  <section class="panel" id="panel-ideas">
+    <div class="section-head"><h2>Next videos — ranked</h2><p>Based on what’s actually working in your niche and what you already have ready. Make #1 next.</p></div>
+    <div class="idea"><div class="rank">1</div><div style="flex:1"><h3>How Does a Lift Actually Stop Falling? 🛗</h3><p>Your chosen next video. Proven outlier format, 6-beat script ready: hanging ten floors up → cables + counterweight → governor → safety brakes → buffers + doors → “five safeties, all watching.”</p><div class="idea-meta"><span class="tag tag-red">Make this next</span><span class="tag" style="background:var(--surface2)">~50 sec</span><span class="tag" style="background:var(--surface2)">Hook: IT NEVER RELIES ON ONE ROPE</span></div></div></div>
+    <div class="idea"><div class="rank">2</div><div style="flex:1"><h3>How Starlink Beams Internet From Space 🛰️</h3><p>Final script already locked in your own words — don’t let anyone “correct” the numbers back in. Satellites, self-aiming dish, laser catch in space.</p><div class="idea-meta"><span class="tag tag-green">Script final ✓</span><span class="tag" style="background:var(--surface2)">Tech</span></div></div></div>
+    <div class="idea"><div class="rank">3</div><div style="flex:1"><h3>How a Fridge Moves Heat Out of Your Food 🧊</h3><p>Your style lock is ready: copper pipe loop, warm orange heat particles, icy-blue cold mist, clean cutaway. Everyday object + invisible process = your best pattern.</p><div class="idea-meta"><span class="tag tag-teal">Style locked</span><span class="tag" style="background:var(--surface2)">Everyday</span></div></div></div>
+    <div class="idea"><div class="rank">4</div><div style="flex:1"><h3>Why a Car Engine Needs Oil — Or It Eats Itself 🚗</h3><p>Rides the car-engine interest you already have. Metal-on-metal at thousands of RPM, told simply, with one shocking detail up front.</p><div class="idea-meta"><span class="tag" style="background:var(--surface2)">Machines</span><span class="tag" style="background:var(--surface2)">Needs script</span></div></div></div>
+    <div class="idea"><div class="rank">5</div><div style="flex:1"><h3>How a Microphone Turns Your Voice Into Electricity 🎤</h3><p>Community-post candidate — if it wins the poll, it jumps the queue. You already have a full build of this one to learn from.</p><div class="idea-meta"><span class="tag" style="background:var(--surface2)">Let the poll decide</span></div></div></div>
+  </section>
+
+  <!-- INSTALL -->
+  <section class="install">
+    <div><h2>Put it on your phone 📱</h2><p>This is the installable web version of your EXPLAINED manager — it uses your phone’s data/WiFi for YouTube, and everything on this page (numbers, coach, ideas) is already inside it.</p><p style="margin-top:12px">For a GitHub copy: the same files live as a simple web app you can download and open — no Play Store needed. Ask Muse to export the GitHub version whenever you’re ready.</p></div>
+    <div><ol>
+      <li>Open this page in <b>Chrome</b> on your phone</li>
+      <li>Tap the <b>⋮ menu</b> → <b>“Add to Home screen”</b> / “Install app”</li>
+      <li>Tap <b>Install</b> — the EXPLAINED icon lands on your home screen</li>
+      <li>Open it like any app. Videos open on <a href="https://youtube.com/@explained2.1" style="text-decoration:underline">youtube.com/@explained2.1</a></li>
+    </ol><p style="font-size:13px">About live data: a phone app can’t see inside YouTube Studio by itself — it needs your YouTube connected once through Google sign-in. This build shows your last Studio snapshot (29 Nov 2026); connect YouTube in Studio/vidIQ to refresh the numbers.</p></div>
+  </section>
+  <p class="note">EXPLAINED • @explained2.1 • Machines, tech &amp; everyday things, explained simply.<br>Data snapshot: Studio Analytics, 28 days to 29 Nov 2026 • Outlier source: ExplainedInSeconds lift video, free YouTube search.</p>
+</div>
+
+<nav class="bottomnav">
+  <button class="active" data-tab="dashboard" onclick="goTab('dashboard',this)"><span>▦</span>Home</button>
+  <button data-tab="outliers" onclick="goTab('outliers',this)"><span>↗</span>Outliers</button>
+  <button data-tab="comments" onclick="goTab('comments',this)"><span>💬</span>Comments</button>
+  <button data-tab="coach" onclick="goTab('coach',this)"><span>✓</span>Coach</button>
+  <button data-tab="ideas" onclick="goTab('ideas',this)"><span>★</span>Ideas</button>
+</nav>
+<div class="toast" id="toast">Copied ✓</div>
+
+<script>
+function goTab(id, el){
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+  document.getElementById('panel-'+id).classList.add('active');
+  document.querySelectorAll('.tab, .bottomnav button').forEach(function(b){ if(b.dataset.tab) b.classList.toggle('active', b.dataset.tab===id); });
+  window.scrollTo({top: document.getElementById('tabs').offsetTop - 80, behavior:'smooth'});
+}
+function filterOut(btn, cat){
+  document.querySelectorAll('.fbtn').forEach(function(b){b.classList.remove('active')});
+  btn.classList.add('active');
+  document.querySelectorAll('#outlierGrid .outlier').forEach(function(c){
+    c.style.display = (cat==='all' || c.dataset.cat===cat) ? '' : 'none';
+  });
+}
+function copyText(btn){
+  var text = btn.parentElement.querySelector('span').textContent.replace(/[“”]/g,'');
+  if(navigator.clipboard){ navigator.clipboard.writeText(text); }
+  var t=document.getElementById('toast'); t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show')},1600);
+}
+</script>
+</body>
+</html>
