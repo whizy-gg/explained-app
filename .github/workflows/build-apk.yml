@@ -1,0 +1,55 @@
+name: Build Android APK
+on:
+  push:
+    paths:
+      - '.github/workflows/build-apk.yml'
+      - 'index.html'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Prepare web app
+        run: |
+          mkdir -p www
+          cp index.html manifest.json sw.js icon-192.png icon-512.png www/
+          ls -lh www/
+      - name: Install Capacitor
+        run: |
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npx cap init EXPLAINED com.whizy.explained --web-dir=www
+          npx cap add android
+          npx cap sync
+      - name: Build debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+          ls -lh app/build/outputs/apk/debug/
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: explained-app-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Create Release v1.0 with APK
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk explained-app.apk
+          gh release create v1.0 explained-app.apk --title "EXPLAINED Android app v1.0" --notes "One-tap Android APK for the EXPLAINED channel manager. Tap the APK to download, then tap it again to install. Allow install from unknown sources if asked." || gh release upload v1.0 explained-app.apk --clobber
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
